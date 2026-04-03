@@ -4,16 +4,25 @@ export default function EscalationBanner({ departments, onEscalate }) {
   const [selectedDept, setSelectedDept] = useState("");
 
   return (
-    <div style={styles.banner}>
-      <div style={styles.icon}>🧑‍💼</div>
-      <div style={styles.content}>
-        <div style={styles.title}>Would you like to speak with a human agent?</div>
-        <div style={styles.sub}>
-          I couldn't find a verified answer for your question. A support agent can help you directly. Please select the relevant department before connecting. 
-        </div>
-        <div style={{ marginBottom: 16 }}>
+    <div className="glass-card" style={{ background: "linear-gradient(145deg, rgba(234, 179, 8, 0.1), rgba(217, 119, 6, 0.05))", border: "1px solid rgba(245, 158, 11, 0.3)", padding: "20px", display: "flex", gap: "16px", alignItems: "flex-start", position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "absolute", right: "-20px", top: "-20px", fontSize: "120px", opacity: 0.05 }}>🧑‍💼</div>
+      
+      <div style={{ fontSize: "28px", filter: "drop-shadow(0 0 10px rgba(245, 158, 11, 0.4))", animation: "bounce 3s infinite" }}>🧑‍💼</div>
+      <div style={{ flex: 1, zIndex: 1 }}>
+        <h3 style={{ fontSize: "16px", color: "#FBBF24", marginBottom: "8px" }}>Would you like to speak with a human agent?</h3>
+        <p style={{ fontSize: "14px", color: "rgba(253, 230, 138, 0.9)", lineHeight: "1.6", marginBottom: "16px" }}>
+          I couldn't find a confident answer for your question. A support agent can help you directly. Please select the relevant department before connecting. 
+        </p>
+        
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center' }}>
           <select 
-            style={styles.select} 
+            className="input-base"
+            style={{ 
+               maxWidth: "250px", 
+               background: "rgba(0, 0, 0, 0.3)", 
+               border: "1px solid rgba(245, 158, 11, 0.4)",
+               color: "#FEF3C7"
+            }} 
             value={selectedDept} 
             onChange={e => setSelectedDept(e.target.value)}
           >
@@ -22,34 +31,22 @@ export default function EscalationBanner({ departments, onEscalate }) {
               <option key={d} value={d}>{d}</option>
             ))}
           </select>
+          
+          <button 
+            className="btn-primary"
+            style={{ 
+               background: "linear-gradient(135deg, #D97706, #B45309)", 
+               opacity: selectedDept ? 1 : 0.5, 
+               boxShadow: selectedDept ? "0 4px 14px rgba(217, 119, 6, 0.4)" : "none",
+               pointerEvents: selectedDept ? "auto" : "none"
+            }} 
+            disabled={!selectedDept}
+            onClick={() => onEscalate(selectedDept)}
+          >
+            Connect me with an Agent &rarr;
+          </button>
         </div>
-        <button 
-          style={{ ...styles.btn, opacity: selectedDept ? 1 : 0.5, cursor: selectedDept ? "pointer" : "not-allowed" }} 
-          disabled={!selectedDept}
-          onClick={() => onEscalate(selectedDept)}
-        >
-          Connect me with a human agent →
-        </button>
       </div>
     </div>
   );
 }
-
-const styles = {
-  banner: {
-    background: "#1c1917", border: "1px solid #78350f", borderRadius: 12,
-    padding: "16px", display: "flex", gap: 14, alignItems: "flex-start",
-  },
-  icon: { fontSize: 24, flexShrink: 0, marginTop: 2 },
-  content: { flex: 1 },
-  title: { fontWeight: 600, fontSize: 14, color: "#fbbf24", marginBottom: 6 },
-  sub: { fontSize: 13, color: "#a16207", lineHeight: 1.6, marginBottom: 12 },
-  select: {
-    padding: "8px 12px", background: "#292524", color: "#fef3c7",
-    border: "1px solid #78350f", borderRadius: 6, fontSize: 13, width: "100%", maxWidth: 250,
-  },
-  btn: {
-    background: "#92400e", color: "#fef3c7", border: "none", borderRadius: 8,
-    padding: "8px 16px", fontSize: 13, cursor: "pointer", fontWeight: 600,
-  },
-};

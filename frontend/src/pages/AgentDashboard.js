@@ -23,20 +23,16 @@ export default function AgentDashboard() {
     }
   };
 
-  // Initially fetch queue
   useEffect(() => { fetchQueue(); }, []);
 
-  // Set up Agent WebSocket to listen to queue updates and route chat messages
   useEffect(() => {
     if (user?.id) {
       ws.current = new WebSocket(`ws://localhost:8000/api/ws/agent/${user.id}`);
-      
       ws.current.onmessage = (event) => {
         const data = JSON.parse(event.data);
         if (data.type === "QUEUE_UPDATE") {
           fetchQueue();
         } else if (data.type === "NEW_MESSAGE") {
-           // We only show messages if we are currently looking at that session
            setMessages(prev => [...prev, {
              id: Date.now().toString(),
              role: data.sender === "agent" ? "assistant" : "user",
@@ -44,7 +40,6 @@ export default function AgentDashboard() {
            }]);
         }
       };
-      
       return () => ws.current?.close();
     }
   }, [user]);
@@ -69,7 +64,7 @@ export default function AgentDashboard() {
       }]);
       fetchQueue();
     } catch (err) {
-      alert("Could not accept test. Ensure no one else took it.");
+      alert("Could not accept ticket. Ensure no one else took it.");
     }
   };
 
@@ -86,15 +81,11 @@ export default function AgentDashboard() {
 
   const handleSendMessage = (text) => {
     if (!text.trim() || !activeSessionId || !ws.current) return;
-    
-    // Optimistic UI append
     setMessages(prev => [...prev, {
       id: Date.now().toString(),
       role: 'assistant',
       content: text
     }]);
-
-    // Send through WebSocket
     ws.current.send(JSON.stringify({
       session_id: activeSessionId,
       content: text
@@ -102,84 +93,90 @@ export default function AgentDashboard() {
   };
 
   return (
-    <div style={styles.wrapper}>
-      <div style={styles.header}>
-        <h2>👨‍💼 Agent Dashboard</h2>
-        <div>
-          <span>{user?.email} ({user?.role}) </span>
-          <button onClick={handleLogout} style={styles.btn}>Logout</button>
+    <div className="dashboard-layout animate-fade-in">
+      <div className="dashboard-header">
+        <h2 style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          👨‍💼 <span style={{ background: 'linear-gradient(to right, #6366f1, #8b5cf6)', WebkitBackgroundClip: 'text', color: 'transparent' }}>Agent Workspace</span>
+        </h2>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+          <span style={{ fontSize: '14px', color: 'var(--text-muted)' }}>
+            <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: '#10b981', marginRight: 6 }}></span>
+            Logged in as <strong>{user?.email}</strong>
+          </span>
+          <button onClick={handleLogout} className="btn-danger">Logout</button>
         </div>
       </div>
-      <div style={styles.content}>
-        
+
+      <div className="dashboard-content">
         {/* Left Side: The Queue View */}
-        <div style={styles.queueCard}>
-          <h3>Active Support Queue ({queue.length})</h3>
-          {queue.length === 0 ? (
-            <p style={{ color: '#94a3b8' }}>No pending support tickets. Sit tight!</p>
-          ) : (
-            <ul style={styles.queueList}>
-              {queue.map(ticket => (
-                <li key={ticket.session_id} style={styles.ticket}>
-                  <div>
-                    <strong>{ticket.department}</strong> issue<br/>
-                    <small>ID: {ticket.session_id.substring(0, 8)}...</small>
-                  </div>
-                  <button style={styles.acceptBtn} onClick={() => handleAccept(ticket.session_id)}>
-                    Accept
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+        <div className="glass-panel" style={{ flex: 1, padding: '24px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3>Support Queue</h3>
+            <span className="badge badge-blue">{queue.length} Pending</span>
+          </div>
+          
+          <div style={{ flex: 1, overflowY: 'auto', paddingRight: '8px' }}>
+            {queue.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-muted)' }}>
+                <span style={{ fontSize: '32px', display: 'block', marginBottom: '16px' }}>☕</span>
+                <p>No pending support tickets.</p>
+                <p style={{ fontSize: '13px' }}>Sit back and relax!</p>
+              </div>
+            ) : (
+              <ul style={{ listStyle: 'none' }}>
+                {queue.map(ticket => (
+                  <li key={ticket.session_id} className="glass-card animate-slide-up" style={{ padding: '16px', marginBottom: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderLeft: '4px solid var(--primary)' }}>
+                    <div>
+                      <div style={{ fontWeight: '600', marginBottom: '4px' }}>{ticket.department} Issue</div>
+                      <div style={{ fontSize: '13px', color: 'var(--text-muted)' }}>ID: {ticket.session_id.substring(0, 8)}...</div>
+                    </div>
+                    <button className="btn-primary" onClick={() => handleAccept(ticket.session_id)}>
+                      Accept Ticket
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
 
         {/* Right Side: The Chat View */}
-        <div style={styles.chatCard}>
+        <div className="glass-panel" style={{ flex: 2, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
           {activeSessionId ? (
             <>
-              <div style={styles.chatHeader}>
-                <h3>Chatting with Student (ID: {activeSessionId.substring(0,8)}...)</h3>
-                <button onClick={handleResolve} style={styles.resolveBtn}>
+              <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border-glass)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'rgba(0,0,0,0.2)' }}>
+                <div>
+                  <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: '#3b82f6', animation: 'pulseGlow 2s infinite' }}></span>
+                    Active Chat Session
+                  </h3>
+                  <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px' }}>Student ID: {activeSessionId.substring(0,8)}...</div>
+                </div>
+                <button onClick={handleResolve} className="btn-success">
                   ✅ Mark Resolved
                 </button>
               </div>
               
-              <div style={styles.messagesArea}>
+              <div style={{ flex: 1, padding: '24px', overflowY: 'auto' }}>
                 {messages.map((m, i) => (
                    <MessageBubble key={i} message={m} />
                 ))}
                 <div ref={messagesEndRef} />
               </div>
 
-              <div style={{ padding: 20 }}>
+              <div style={{ padding: '20px 24px', borderTop: '1px solid var(--border-glass)', background: 'rgba(0,0,0,0.2)' }}>
                 <ChatInput onSend={handleSendMessage} disabled={false} />
               </div>
             </>
           ) : (
-             <div style={styles.emptyChat}>
-               <h3 style={{ color: '#94a3b8' }}>Select a ticket from the queue to start chatting</h3>
+             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
+               <span style={{ fontSize: '48px', marginBottom: '20px', opacity: 0.5 }}>💬</span>
+               <h3 style={{ fontWeight: '500' }}>No Active Chat</h3>
+               <p style={{ fontSize: '14px', marginTop: '8px' }}>Select a ticket from the queue to start chatting.</p>
              </div>
           )}
         </div>
-        
       </div>
     </div>
   );
 }
-
-const styles = {
-  wrapper: { height: '100vh', background: '#0f172a', color: '#f1f5f9', fontFamily: 'sans-serif', display: 'flex', flexDirection: 'column' },
-  header: { display: 'flex', justifyContent: 'space-between', padding: '20px 40px', background: '#1e293b', borderBottom: '1px solid #334155', flexShrink: 0 },
-  btn: { padding: '8px 16px', marginLeft: 20, background: '#ef4444', color: 'white', border: 'none', borderRadius: 4, cursor: 'pointer' },
-  content: { padding: 40, flex: 1, display: 'flex', gap: 24, overflow: 'hidden' },
-  queueCard: { background: '#1e293b', padding: 30, borderRadius: 10, border: '1px solid #334155', flex: 1, overflowY: 'auto' },
-  chatCard: { background: '#1e293b', borderRadius: 10, border: '1px solid #334155', flex: 2, display: 'flex', flexDirection: 'column', overflow: 'hidden' },
-  queueList: { listStyle: 'none', padding: 0, margin: 0, marginTop: 16 },
-  ticket: { background: '#334155', padding: 16, borderRadius: 8, marginBottom: 12, display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-  acceptBtn: { background: '#3b82f6', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 6, cursor: 'pointer', fontWeight: 'bold' },
-  chatHeader: { padding: 20, borderBottom: '1px solid #334155', background: '#0f172a', display: 'flex', justifyContent: 'space-between' },
-  resolveBtn: { background: '#22c55e', color: '#fff', border: 'none', padding: '8px 16px', borderRadius: 6, cursor: 'pointer', fontWeight: 'bold' },
-  messagesArea: { flex: 1, padding: 20, overflowY: 'auto', background: '#0f172a' },
-  emptyChat: { flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }
-};

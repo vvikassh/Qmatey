@@ -32,12 +32,12 @@ def main():
             db.commit()
             db.refresh(admin)
             print(f"Created Admin ID: {admin.id}, Email: {admin.email}")
-            
+
         print("\n--- Verifying Users ---")
         users = db.query(User).all()
         for u in users:
             print(f"ID: {u.id} | Email: {u.email} | Role: {u.role.value}")
-            
+
     except Exception as e:
         print(f"Error during verification: {e}")
     finally:

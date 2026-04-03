@@ -19,159 +19,133 @@ export default function ChatInterface() {
   }, [messages, isLoading]);
 
   return (
-    <div style={styles.wrapper}>
-      {/* Sidebar */}
-      <aside style={styles.sidebar}>
-        <div style={styles.logo}>
-          <div style={styles.logoIcon}>🎓</div>
+    <div className="chat-wrapper" style={{ background: 'var(--bg-base)' }}>
+      {/* Sidebar Overlay/Panel */}
+      <aside className="glass-panel" style={{ width: '280px', margin: '20px', display: 'flex', flexDirection: 'column', padding: '24px 20px', borderRight: 'none', background: 'rgba(11, 15, 25, 0.65)' }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "40px" }}>
+          <div style={{ fontSize: "36px", filter: "drop-shadow(0 0 8px rgba(99, 102, 241, 0.4))", animation: "bounce 2s infinite" }}>🎓</div>
           <div>
-            <div style={styles.logoTitle}>Student Support</div>
-            <div style={styles.logoSub}>AI-Powered Assistant</div>
+            <div style={{ fontFamily: 'Outfit', fontWeight: 700, fontSize: "18px", color: "var(--text-main)", background: "linear-gradient(to right, #4F46E5, #8B5CF6)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Qmate Support</div>
+            <div style={{ fontSize: "12px", color: "var(--text-muted)", marginTop: "2px" }}>AI Assistant</div>
           </div>
         </div>
 
-        <div style={styles.sideSection}>
-          <div style={styles.statusRow}>
-            <span style={styles.statusDot} />
-            <span style={styles.statusText}>AI Active</span>
+        <div style={{ marginBottom: "32px", padding: '16px', borderRadius: '12px', background: 'rgba(255, 255, 255, 0.03)', border: '1px solid rgba(255,255,255,0.05)' }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
+            <span style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--secondary)", boxShadow: '0 0 12px var(--secondary)' }} />
+            <span style={{ fontSize: "13px", fontWeight: 600, color: "var(--secondary)", letterSpacing: '0.5px', textTransform: 'uppercase' }}>System Active</span>
           </div>
-          <div style={styles.statusNote}>
-            Answers sourced from verified<br />institute knowledge only
+          <div style={{ fontSize: "12px", color: "var(--text-muted)", lineHeight: 1.6 }}>
+            Knowledge synced with<br/>official institute records.
           </div>
         </div>
 
-        <div style={styles.sideSection}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {user?.role === 'admin' && (
-            <button style={styles.sideBtn} onClick={() => setShowKnowledge(!showKnowledge)}>
-              📚 {showKnowledge ? "Hide" : "Manage"} Knowledge Base
+            <button className="btn-secondary" style={{ textAlign: 'left', display: 'flex', alignItems: 'center', gap: '8px' }} onClick={() => setShowKnowledge(!showKnowledge)}>
+              📚 {showKnowledge ? "Return to Chat" : "Knowledge Base"}
             </button>
           )}
-          <button style={{ ...styles.sideBtn, marginTop: 8, background: "#374151" }} onClick={clearChat}>
-            🗑️ Clear Chat
+          <button className="btn-secondary" style={{ textAlign: 'left', display: 'flex', alignItems: 'center', gap: '8px' }} onClick={clearChat}>
+            🗑️ Clear History
           </button>
-          <button style={{ ...styles.sideBtn, marginTop: 8, background: "#7f1d1d", color: "#fca5a5" }} onClick={() => { logout(); navigate('/'); }}>
-            🚪 Logout ({user?.email})
+          <button className="btn-danger" style={{ textAlign: 'left', display: 'flex', alignItems: 'center', gap: '8px', background: 'transparent' }} onClick={() => { logout(); navigate('/'); }}>
+            🚪 Logout
           </button>
         </div>
 
-        <div style={styles.agentHours}>
-          <div style={styles.agentHoursTitle}>🕐 Human Agents</div>
-          <div style={styles.agentHoursText}>Available: Mon–Fri<br />9:00 AM – 5:00 PM</div>
+        <div style={{ marginTop: "auto", padding: "16px", background: "rgba(0,0,0,0.3)", borderRadius: "10px", border: "1px solid var(--border-glass)" }}>
+          <div style={{ fontSize: "12px", fontWeight: 600, color: "var(--text-muted)", marginBottom: "6px" }}>🕐 Live Agents</div>
+          <div style={{ fontSize: "12px", color: "var(--text-muted)", lineHeight: 1.7 }}>Available: Mon–Fri<br />9:00 AM – 5:00 PM</div>
         </div>
       </aside>
 
       {/* Main Area */}
-      <main style={styles.main}>
-        {showKnowledge ? (
-          <KnowledgePanel onClose={() => setShowKnowledge(false)} />
-        ) : (
-          <>
-            {/* Chat Header */}
-            <div style={styles.header}>
-              <div>
-                <div style={styles.headerTitle}>Student Support Chat</div>
-                <div style={styles.headerSub}>AI-powered with human backup</div>
+      <main style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0, padding: '20px 20px 20px 0' }}>
+        <div className="glass-panel" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' }}>
+          
+          {showKnowledge ? (
+            <div style={{ padding: '24px', flex: 1, overflowY: 'auto' }}>
+              <KnowledgePanel onClose={() => setShowKnowledge(false)} />
+            </div>
+          ) : (
+            <>
+              {/* Chat Header */}
+              <div style={{ padding: "20px 32px", borderBottom: "1px solid var(--border-glass)", background: "rgba(0,0,0,0.2)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div>
+                  <div style={{ fontFamily: 'Outfit', fontWeight: 600, fontSize: "20px" }}>Student Support Chat</div>
+                  <div style={{ fontSize: "13px", color: "var(--text-muted)", marginTop: "4px" }}>AI-powered with live human backup</div>
+                </div>
+                {isEscalated && !isAgentJoined && (
+                  <div className="badge badge-blue">Waiting for Agent</div>
+                )}
+                {isAgentJoined && (
+                   <div className="badge badge-green">Human Agent Connected</div>
+                )}
               </div>
-            </div>
 
-            {/* Messages */}
-            <div style={styles.messages}>
-              {messages.map((msg) => (
-                <MessageBubble key={msg.id} message={msg} />
-              ))}
-
-              {isLoading && (
-                <div style={styles.typingRow}>
-                  <div style={styles.typingBubble}>
-                    <span style={styles.dot} />
-                    <span style={styles.dot} />
-                    <span style={styles.dot} />
+              {/* Messages */}
+              <div style={{ flex: 1, overflowY: "auto", padding: "32px", display: "flex", flexDirection: "column", gap: "24px" }}>
+                {messages.length === 0 && !isLoading && (
+                  <div className="animate-slide-up" style={{ textAlign: 'center', margin: 'auto', color: 'var(--text-muted)', maxWidth: '400px' }}>
+                    <div style={{ fontSize: '48px', marginBottom: '16px', opacity: 0.5 }}>👋</div>
+                    <h3 style={{ marginBottom: '8px', color: 'var(--text-main)' }}>How can I help you today?</h3>
+                    <p style={{ fontSize: '14px', lineHeight: 1.6 }}>Ask me anything about the institute. If I don't know the answer, I can connect you with a live support agent.</p>
                   </div>
-                </div>
-              )}
+                )}
 
-              {canEscalate && !isEscalated && !isAgentJoined && (
-                <EscalationBanner
-                  departments={departments}
-                  onEscalate={escalate}
+                {messages.map((msg) => (
+                  <div key={msg.id} className="animate-slide-up">
+                    <MessageBubble message={msg} />
+                  </div>
+                ))}
+
+                {isLoading && (
+                  <div style={{ display: "flex", padding: '8px 0' }}>
+                    <div className="glass-card" style={{ padding: "16px 20px", display: "flex", gap: "6px", alignItems: "center" }}>
+                      <span className="dot" style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "var(--primary)", animation: "bounce 1s infinite alternate" }} />
+                      <span className="dot" style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "var(--primary)", animation: "bounce 1s infinite alternate 0.2s" }} />
+                      <span className="dot" style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "var(--primary)", animation: "bounce 1s infinite alternate 0.4s" }} />
+                    </div>
+                  </div>
+                )}
+
+                {canEscalate && !isEscalated && !isAgentJoined && (
+                  <div className="animate-slide-up">
+                    <EscalationBanner
+                      departments={departments}
+                      onEscalate={escalate}
+                    />
+                  </div>
+                )}
+
+                {isEscalated && !isAgentJoined && (
+                  <div className="glass-card animate-slide-up" style={{ border: "1px solid rgba(59, 130, 246, 0.4)", background: "rgba(59, 130, 246, 0.05)", padding: "16px 24px", color: "#93C5FD" }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <span style={{ fontSize: '24px' }}>⏳</span>
+                      <div>
+                        <strong>Your request is in the {department} queue.</strong>
+                        <div style={{ fontSize: '13px', marginTop: '4px', opacity: 0.8 }}>Please hold while we connect you to an agent...</div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div ref={bottomRef} />
+              </div>
+
+              {/* Input Area */}
+              <div style={{ padding: "24px 32px", borderTop: "1px solid var(--border-glass)", background: "rgba(0,0,0,0.3)" }}>
+                <ChatInput 
+                  onSend={send} 
+                  disabled={isLoading || (isEscalated && !isAgentJoined)}
+                  customPlaceholder={(isEscalated && !isAgentJoined) ? "Please hold, waiting for a live agent..." : "Type your message..."}
                 />
-              )}
-
-              {isEscalated && !isAgentJoined && (
-                <div style={styles.escalatedMsg}>
-                  ✅ Your request has been added to the <strong>{department}</strong> queue.
-                  <br />
-                  Please hold while we connect you to an agent...
-                </div>
-              )}
-
-              <div ref={bottomRef} />
-            </div>
-
-            {/* Input */}
-            <ChatInput 
-              onSend={send} 
-              disabled={isLoading || (isEscalated && !isAgentJoined)}
-              customPlaceholder={(isEscalated && !isAgentJoined) ? "Please hold, waiting for a live agent..." : null}
-            />
-          </>
-        )}
+              </div>
+            </>
+          )}
+        </div>
       </main>
     </div>
   );
 }
-
-const styles = {
-  wrapper: {
-    display: "flex", height: "100vh", fontFamily: "'Segoe UI', system-ui, sans-serif",
-    background: "#0f172a", color: "#f1f5f9",
-  },
-  sidebar: {
-    width: 260, background: "#1e293b", borderRight: "1px solid #334155",
-    display: "flex", flexDirection: "column", padding: "24px 16px", gap: 0,
-    flexShrink: 0,
-  },
-  logo: { display: "flex", alignItems: "center", gap: 12, marginBottom: 32 },
-  logoIcon: { fontSize: 32 },
-  logoTitle: { fontWeight: 700, fontSize: 16, color: "#f1f5f9" },
-  logoSub: { fontSize: 11, color: "#94a3b8" },
-  sideSection: { marginBottom: 28 },
-  label: { fontSize: 11, color: "#94a3b8", textTransform: "uppercase", letterSpacing: 1, display: "block", marginBottom: 8 },
-  select: {
-    width: "100%", padding: "8px 10px", background: "#0f172a", color: "#f1f5f9",
-    border: "1px solid #334155", borderRadius: 8, fontSize: 14, cursor: "pointer",
-  },
-  statusRow: { display: "flex", alignItems: "center", gap: 8, marginBottom: 6 },
-  statusDot: { width: 8, height: 8, borderRadius: "50%", background: "#22c55e" },
-  statusText: { fontSize: 13, fontWeight: 600, color: "#22c55e" },
-  statusNote: { fontSize: 11, color: "#64748b", lineHeight: 1.6 },
-  sideBtn: {
-    width: "100%", padding: "9px 12px", background: "#0f172a", color: "#cbd5e1",
-    border: "1px solid #334155", borderRadius: 8, cursor: "pointer", fontSize: 13,
-    textAlign: "left",
-  },
-  agentHours: { marginTop: "auto", padding: "16px", background: "#0f172a", borderRadius: 10, border: "1px solid #334155" },
-  agentHoursTitle: { fontSize: 12, fontWeight: 600, color: "#94a3b8", marginBottom: 6 },
-  agentHoursText: { fontSize: 12, color: "#64748b", lineHeight: 1.7 },
-  main: { flex: 1, display: "flex", flexDirection: "column", minWidth: 0 },
-  header: {
-    padding: "18px 24px", borderBottom: "1px solid #334155", background: "#1e293b",
-    display: "flex", alignItems: "center",
-  },
-  headerTitle: { fontWeight: 700, fontSize: 18 },
-  headerSub: { fontSize: 12, color: "#64748b", marginTop: 2 },
-  messages: { flex: 1, overflowY: "auto", padding: "24px", display: "flex", flexDirection: "column", gap: 16 },
-  typingRow: { display: "flex" },
-  typingBubble: {
-    background: "#1e293b", border: "1px solid #334155", borderRadius: "18px 18px 18px 4px",
-    padding: "14px 18px", display: "flex", gap: 5, alignItems: "center",
-  },
-  dot: {
-    display: "inline-block", width: 7, height: 7, borderRadius: "50%",
-    background: "#64748b", animation: "bounce 1.2s infinite",
-  },
-  escalatedMsg: {
-    background: "#14532d", border: "1px solid #22c55e", borderRadius: 12,
-    padding: "14px 18px", fontSize: 14, color: "#86efac", lineHeight: 1.6,
-  },
-};

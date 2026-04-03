@@ -19,7 +19,7 @@ export default function LoginPage() {
       const data = await loginUser(identifier, password);
       login(data.access_token);
 
-      // Parse role to redirect (auth context updates on next tick, so we do it manually here)
+      // Parse role to redirect
       const tokenPayload = JSON.parse(atob(data.access_token.split('.')[1]));
 
       if (tokenPayload.role === 'admin') navigate('/admin/dashboard');
@@ -34,48 +34,58 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={styles.wrapper}>
-      <div style={styles.card}>
-        <div style={styles.header}>🎓 Student Support Login</div>
-        {error && <div style={styles.error}>{error}</div>}
-        <form onSubmit={handleLogin} style={styles.form}>
-          <input
-            type="text"
-            placeholder="Email (Admin) or UID"
-            value={identifier}
-            onChange={e => setIdentifier(e.target.value)}
-            style={styles.input}
-            required
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            style={styles.input}
-            required
-          />
-          <button type="submit" disabled={loading} style={styles.button}>
-            {loading ? 'Logging in...' : 'Login'}
+    <div className="login-wrapper">
+      <div className="glass-panel login-card animate-slide-up">
+        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+          <div style={{ fontSize: '48px', marginBottom: '16px', animation: 'bounce 2s infinite' }}>🎓</div>
+          <h2>Welcome to Qmate</h2>
+          <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginTop: '8px' }}>
+            Sign in to access the Student Support System
+          </p>
+        </div>
+        
+        {error && (
+          <div className="animate-fade-in" style={{ background: 'var(--danger-bg)', color: 'var(--danger)', padding: '12px', borderRadius: '8px', marginBottom: '20px', fontSize: '14px', textAlign: 'center', border: '1px solid rgba(239, 68, 68, 0.2)' }}>
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          <div>
+            <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: '500' }}>Email or User ID</label>
+            <input
+              type="text"
+              placeholder="e.g. STU001 or admin@college.edu"
+              value={identifier}
+              onChange={e => setIdentifier(e.target.value)}
+              className="input-base"
+              required
+            />
+          </div>
+          <div>
+            <label style={{ display: 'block', fontSize: '13px', color: 'var(--text-muted)', marginBottom: '8px', fontWeight: '500' }}>Password</label>
+            <input
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              className="input-base"
+              required
+            />
+          </div>
+          <button type="submit" disabled={loading} className="btn-primary" style={{ marginTop: '10px', padding: '14px' }}>
+            {loading ? (
+              <><span className="dot" style={{ background: 'white' }}></span> Processing...</>
+            ) : 'Sign In'}
           </button>
         </form>
-        <div style={styles.footer}>
-          Seed Accounts:<br />
-          Admin: admin@college.edu | Agent UID: AGENT001 | Student UID: STU001<br />
-          (password: *123)
+
+        <div style={{ marginTop: '32px', borderTop: '1px solid var(--border-glass)', paddingTop: '20px', fontSize: '12px', color: 'var(--text-muted)', textAlign: 'center', lineHeight: '1.8' }}>
+          <strong>Demo Seed Accounts</strong><br />
+          Admin: <span style={{ color: 'var(--text-main)' }}>admin@college.edu</span> | Agent: <span style={{ color: 'var(--text-main)' }}>AGENT001</span><br />
+          Student: <span style={{ color: 'var(--text-main)' }}>STU001</span> | Password: <span style={{ color: 'var(--text-main)' }}>*123</span>
         </div>
       </div>
     </div>
   );
 }
-
-const styles = {
-  wrapper: { display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', background: '#0f172a', fontFamily: 'sans-serif' },
-  card: { background: '#1e293b', padding: 40, borderRadius: 12, width: 400, boxShadow: '0 4px 6px rgba(0,0,0,0.3)' },
-  header: { fontSize: 24, color: '#f1f5f9', fontWeight: 'bold', marginBottom: 24, textAlign: 'center' },
-  form: { display: 'flex', flexDirection: 'column', gap: 16 },
-  input: { padding: 12, borderRadius: 8, border: '1px solid #334155', background: '#0f172a', color: 'white', fontSize: 16 },
-  button: { padding: 12, background: '#2563eb', color: 'white', border: 'none', borderRadius: 8, fontSize: 16, cursor: 'pointer', fontWeight: 'bold' },
-  error: { background: '#7f1d1d', color: '#fca5a5', padding: 10, borderRadius: 8, marginBottom: 16, fontSize: 14, textAlign: 'center' },
-  footer: { marginTop: 20, fontSize: 12, color: '#64748b', textAlign: 'center' }
-};
